@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CallMeBack</title>
+<style>
+body { font-family: Arial; padding: 20px; background: #f2f2f2; }
+h1 { color: #1a73e8; }
+.card { background: white; padding: 15px; margin: 10px 0; border-radius: 10px; }
+button { padding: 10px 20px; background: #1a73e8; color: white; border: none; border-radius: 5px; }
+input { padding: 10px; margin: 5px; }
+</style>
+</head>
+<body>
+<h1>📞 CallMeBack - Missed Calls</h1>
+<input id="name" placeholder="Caller Name">
+<input id="phone" placeholder="Phone Number">
+<button onclick="addCall()">Add Test Missed Call</button>
+<button onclick="loadCalls()">Refresh</button>
+<div id="list"></div>
+
+<script>
+async function loadCalls() {
+  const res = await fetch('http://localhost:3000/api/missed-calls');
+  const data = await res.json();
+  const list = document.getElementById('list');
+  if (data.length === 0) {
+    list.innerHTML = '<p>No missed calls yet.</p>';
+    return;
+  }
+  list.innerHTML = data.map(c => `<div class="card"><b>${c.name || 'Unknown'}</b><br>${c.phone || c.number || ''}<br>${c.time || ''}</div>`).join('');
+}
+async function addCall() {
+  const name = document.getElementById('name').value;
+  const phone = document.getElementById('phone').value;
+  await fetch('http://localhost:3000/api/missed-calls', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name, phone, time: new Date().toLocaleString()})
+  });
+  loadCalls();
+}
+loadCalls();
+</script>
+</body>
+</html>
